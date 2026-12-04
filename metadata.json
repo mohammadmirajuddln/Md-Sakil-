@@ -1,0 +1,6 @@
+{
+  "name": "Allads26 - Earning & Investment Platform",
+  "description": "Allads26 official earning and VIP investment platform featuring daily task ads, fixed deposit plans, bKash & Nagad deposit and withdrawal, and team commissions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

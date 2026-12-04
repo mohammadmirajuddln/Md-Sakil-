@@ -1,0 +1,62 @@
+[
+  {
+    "phone": "01866906599",
+    "password": "DF550F28OB",
+    "createdAt": "2026-10-21 12:00",
+    "profile": {
+      "username": "Super Admin (মাস্টার এডমিন)",
+      "phone": "01866906599",
+      "balance": 50000,
+      "currentVip": "VIP A10 (ADMIN)",
+      "todayIncome": 15000,
+      "yesterdayIncome": 12000,
+      "monthIncome": 250000,
+      "totalIncome": 750000,
+      "referralCode": "ADMIN-890659",
+      "teamMembers": 0,
+      "teamCommission": 0,
+      "adsCompletedToday": 0,
+      "isAdmin": true,
+      "role": "admin"
+    },
+    "deposits": []
+  },
+  {
+    "phone": "01837799131",
+    "password": "••••••••",
+    "createdAt": "2026-10-22 05:38",
+    "profile": {
+      "username": "Md Sakil",
+      "phone": "01837799131",
+      "balance": 0,
+      "currentVip": null,
+      "todayIncome": 0,
+      "yesterdayIncome": 0,
+      "monthIncome": 0,
+      "totalIncome": 0,
+      "referralCode": "ALL26-799131",
+      "teamMembers": 0,
+      "teamCommission": 0,
+      "adsCompletedToday": 0,
+      "isAdmin": false,
+      "role": "user"
+    },
+    "deposits": [],
+    "planHistory": [
+      {
+        "id": "plan-1792730939522",
+        "planName": "Free Plan",
+        "date": "2026-10-23 04:48",
+        "assignedBy": "Admin",
+        "deductedAmount": 0
+      },
+      {
+        "id": "plan-1792730935308",
+        "planName": "A1",
+        "date": "2026-10-23 04:48",
+        "assignedBy": "Admin",
+        "deductedAmount": 0
+      }
+    ]
+  }
+]

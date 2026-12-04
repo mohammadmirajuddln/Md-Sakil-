@@ -1,0 +1,447 @@
+import React, { useState, useEffect } from 'react';
+import { X, Wallet, AlertCircle, Calendar, CheckCircle2, Sparkles, Zap } from 'lucide-react';
+import { Language } from '../types';
+import { translations } from '../translations';
+import { BkashLogo, NagadLogo } from './PaymentLogos';
+import { initiateSavexPayWithdraw } from '../services/winypayService';
+
+interface WithdrawModalProps {
+  isOpen: boolean;
+  currentBalance: number;
+  userPhone?: string;
+  userName?: string;
+  lang: Language;
+  onClose: () => void;
+  onSubmitWithdraw: (amount: number, method: 'bkash' | 'nagad', recipientPhone: string, isInstant?: boolean) => void;
+}
+
+// 9 APPROVED WITHDRAWAL TIERS
+export const APPROVED_WITHDRAWAL_TIERS = [
+  350,
+  1200,
+  3100,
+  7200,
+  12000,
+  23000,
+  34000,
+  50000,
+  110000
+];
+
+export const WithdrawModal: React.FC<WithdrawModalProps> = ({
+  isOpen,
+  currentBalance,
+  userPhone = '',
+  userName = 'Member',
+  lang,
+  onClose,
+  onSubmitWithdraw
+}) => {
+  const [method, setMethod] = useState<'bkash' | 'nagad'>('bkash');
+  const [recipientPhone, setRecipientPhone] = useState(
+    userPhone && userPhone !== '01700000000' ? userPhone : ''
+  );
+  const [selectedTier, setSelectedTier] = useState<number>(100);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  // Tuesday check
+  const now = new Date();
+  const isActualTuesday = now.getDay() === 2;
+  const [testTuesdayMode, setTestTuesdayMode] = useState<boolean>(true);
+  const isTuesdayActive = isActualTuesday || testTuesdayMode;
+
+  const todayDateStr = now.toISOString().split('T')[0];
+  const [hasWithdrawnToday, setHasWithdrawnToday] = useState<boolean>(false);
+
+  useEffect(() => {
+    const lastWithdrawn = localStorage.getItem('allads26_last_tuesday_withdrawn');
+    setHasWithdrawnToday(lastWithdrawn === todayDateStr);
+  }, [todayDateStr, isOpen]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setErrorMsg(null);
+      setIsProcessing(false);
+      if (userPhone && userPhone !== '01700000000') {
+        setRecipientPhone(userPhone);
+      }
+    }
+  }, [isOpen, userPhone]);
+
+  const t = translations[lang];
+  const isBn = lang === 'bn';
+
+  if (!isOpen) return null;
+
+  const isInstant100 = selectedTier === 100;
+
+  const getNextTuesdayString = () => {
+    const d = new Date();
+    const day = d.getDay();
+    const diff = (2 - day + 7) % 7 || 7;
+    d.setDate(d.getDate() + diff);
+    return isBn ? `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} (মঙ্গলবার)` : d.toLocaleDateString();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!isInstant100) {
+      if (!isTuesdayActive) {
+        setErrorMsg(
+          isBn
+            ? 'উত্তোলন শুধুমাত্র প্রতি মঙ্গলবার (Tuesday) সম্ভব। অথবা SavexPay ১০০ টাকা ইনস্ট্যান্ট উত্তোলন বেছে নিন।'
+            : 'Withdrawals are allowed on Tuesdays only. Or select the SavexPay 100 BDT instant payout.'
+        );
+        return;
+      }
+
+      if (hasWithdrawnToday) {
+        setErrorMsg(
+          isBn
+            ? 'আপনি ইতিমধ্যে এই মঙ্গলবারে ১ বার উইথড্র করেছেন। প্রতি মঙ্গলবারে সর্বোচ্চ ১ বার উইথড্র করা যাবে।'
+            : 'You have already withdrawn once this Tuesday. Maximum 1 withdrawal per Tuesday.'
+        );
+        return;
+      }
+
+      if (!APPROVED_WITHDRAWAL_TIERS.includes(selectedTier)) {
+        setErrorMsg(
+          isBn
+            ? 'অনুগ্রহ করে অনুমোদিত ৯টি পরিমাণের (৩৫০ থেকে ১,১০,০০০) একটি অথবা SavexPay ১০০ টাকা নির্বাচন করুন।'
+            : 'Please select one of the approved tiers or 100 BDT instant payout.'
+        );
+        return;
+      }
+    }
+
+    if (selectedTier > currentBalance) {
+      setErrorMsg(t.insufficientBalance);
+      return;
+    }
+
+    const cleanPhone = recipientPhone.trim();
+    if (!cleanPhone || cleanPhone.length < 11) {
+      setErrorMsg(isBn ? 'সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন।' : 'Please enter a valid 11-digit mobile number.');
+      return;
+    }
+
+    setErrorMsg(null);
+    setIsProcessing(true);
+
+    try {
+      await initiateSavexPayWithdraw(
+        selectedTier,
+        method,
+        cleanPhone,
+        userPhone || cleanPhone,
+        userName
+      );
+
+      if (!isInstant100) {
+        localStorage.setItem('allads26_last_tuesday_withdrawn', todayDateStr);
+        setHasWithdrawnToday(true);
+      }
+
+      onSubmitWithdraw(selectedTier, method, cleanPhone, isInstant100);
+      onClose();
+    } catch (err: any) {
+      console.error('SavexPay Payout Error:', err);
+      setErrorMsg(
+        err.message ||
+          (isBn
+            ? 'SavexPay গেটওয়ে উত্তোলন রিকোয়েস্ট গ্রহণ করেনি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।'
+            : 'SavexPay gateway rejected the payout request.')
+      );
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-fade-in overflow-y-auto">
+      <div
+        className="relative w-full max-w-sm rounded-3xl p-4 sm:p-5 border border-white/20 shadow-2xl overflow-hidden my-auto"
+        style={{ background: 'linear-gradient(145deg, #260d4b, #15072b)' }}
+      >
+        {/* CLOSE BUTTON */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-white/50 hover:text-white p-1 rounded-full transition cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <div className="text-center mb-2.5">
+          <h3 className="text-base sm:text-lg font-extrabold text-[#2ecc71] tracking-wide">
+            {t.withdrawModalTitle}
+          </h3>
+          <p className="text-[11px] text-purple-200 mt-0.5">
+            {isBn ? 'SavexPay অটোমেটিক বিকাশ ও নগদ পে-আউট' : 'SavexPay Automatic bKash & Nagad Payout'}
+          </p>
+        </div>
+
+        {/* SAVEXPAY 100 TAKA INSTANT WITHDRAWAL HIGHLIGHT BUTTON */}
+        <div
+          onClick={() => {
+            setSelectedTier(100);
+            setErrorMsg(null);
+          }}
+          className={`p-3 rounded-2xl mb-3 border-2 cursor-pointer transition select-none flex items-center justify-between ${
+            isInstant100
+              ? 'border-emerald-400 bg-gradient-to-r from-emerald-950/80 via-emerald-900/60 to-purple-950/70 shadow-[0_0_18px_rgba(16,185,129,0.5)] scale-[1.01]'
+              : 'border-emerald-500/30 bg-emerald-950/30 hover:border-emerald-400/60'
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-green-600 flex items-center justify-center text-white shadow font-black text-sm">
+              <Zap className="w-5 h-5 fill-current" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-black text-white">
+                  {isBn ? 'SavexPay ১০০ টাকা ইনস্ট্যান্ট উত্তোলন' : 'SavexPay 100 BDT Instant Payout'}
+                </span>
+                <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-400 text-black font-extrabold uppercase">
+                  LIVE
+                </span>
+              </div>
+              <span className="text-[10px] text-emerald-300 block font-medium">
+                {isBn ? 'কোনো মঙ্গলবারের নিয়ম নেই • যে কোনো দিন উত্তোলন' : 'No Tuesday restriction • Instant Payout'}
+              </span>
+            </div>
+          </div>
+
+          <div className="text-right">
+            <span className="text-base font-black text-[#2ecc71] font-mono block">
+              ৳ ১০০
+            </span>
+            <span className="text-[9px] text-white/60">
+              {isInstant100 ? (isBn ? '✓ নির্বাচিত' : 'Selected') : (isBn ? 'ক্লিক করুন' : 'Select')}
+            </span>
+          </div>
+        </div>
+
+        {/* TUESDAY WITHDRAWAL RULE BANNER (Applies only for regular tiers > 100) */}
+        {!isInstant100 && (
+          <div className="rounded-2xl p-2.5 mb-3 border bg-gradient-to-r from-purple-950/60 via-purple-900/40 to-indigo-950/60 border-purple-400/30 text-xs space-y-1">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-bold text-amber-300">
+                <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                <span>{isBn ? 'নিয়মিত উইথড্র: প্রতি মঙ্গলবার (Tuesday)' : 'Regular Tiers: Every Tuesday'}</span>
+              </div>
+              <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30">
+                ১ বার / সপ্তাহ
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between text-[10px] text-white/80 pt-0.5 border-t border-white/10">
+              <span>
+                {isActualTuesday
+                  ? (isBn ? '🟢 আজ মঙ্গলবার! উইথড্র সক্রিয়।' : '🟢 Today is Tuesday! Active.')
+                  : (isBn ? `পরবর্তী: ${getNextTuesdayString()}` : `Next open: Next Tuesday`)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setTestTuesdayMode(!testTuesdayMode)}
+                className="text-[9px] text-purple-300 underline font-mono hover:text-white"
+              >
+                {testTuesdayMode ? 'মঙ্গলবার মোড অন' : 'টেস্ট মোড'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* CURRENT BALANCE */}
+        <div className="bg-black/40 rounded-xl p-2.5 mb-3 flex items-center justify-between border border-white/10 text-xs">
+          <div className="flex items-center gap-1.5 text-white/70">
+            <Wallet className="w-4 h-4 text-purple-300" />
+            <span>{t.currentBalance}:</span>
+          </div>
+          <span className="font-mono font-black text-emerald-400 text-sm">
+            ৳ {currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+          </span>
+        </div>
+
+        {/* PAYMENT METHOD SELECTION */}
+        <div className="grid grid-cols-2 gap-2.5 mb-3">
+          {/* bKash */}
+          <div
+            onClick={() => {
+              setMethod('bkash');
+              setErrorMsg(null);
+            }}
+            className={`relative p-2.5 rounded-2xl flex flex-col items-center justify-center cursor-pointer border-2 transition duration-200 select-none ${
+              method === 'bkash'
+                ? 'border-[#E2136E] bg-gradient-to-br from-[#E2136E]/25 via-black/50 to-[#E2136E]/10 shadow-[0_0_15px_rgba(226,19,110,0.35)] scale-[1.02]'
+                : 'border-white/10 bg-white/[0.04] hover:border-white/30 text-white/70'
+            }`}
+          >
+            {method === 'bkash' && (
+              <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#E2136E] text-white flex items-center justify-center text-[10px] font-bold shadow">
+                ✓
+              </span>
+            )}
+            <BkashLogo className="w-24 h-11 px-2 py-1.5 mb-1.5" />
+            <span className={`text-xs font-bold tracking-wide ${method === 'bkash' ? 'text-white' : 'text-white/80'}`}>
+              বিকাশ (bKash)
+            </span>
+            <span className="text-[9px] text-[#E2136E] font-medium mt-0.5">পার্সোনাল / এজেন্ট</span>
+          </div>
+
+          {/* Nagad */}
+          <div
+            onClick={() => {
+              setMethod('nagad');
+              setErrorMsg(null);
+            }}
+            className={`relative p-2.5 rounded-2xl flex flex-col items-center justify-center cursor-pointer border-2 transition duration-200 select-none ${
+              method === 'nagad'
+                ? 'border-[#F97316] bg-gradient-to-br from-[#F97316]/25 via-black/50 to-[#F97316]/10 shadow-[0_0_15px_rgba(249,115,22,0.35)] scale-[1.02]'
+                : 'border-white/10 bg-white/[0.04] hover:border-white/30 text-white/70'
+            }`}
+          >
+            {method === 'nagad' && (
+              <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#F97316] text-white flex items-center justify-center text-[10px] font-bold shadow">
+                ✓
+              </span>
+            )}
+            <NagadLogo className="w-24 h-11 px-2 py-1.5 mb-1.5" />
+            <span className={`text-xs font-bold tracking-wide ${method === 'nagad' ? 'text-white' : 'text-white/80'}`}>
+              নগদ (Nagad)
+            </span>
+            <span className="text-[9px] text-[#F97316] font-medium mt-0.5">পার্সোনাল / এজেন্ট</span>
+          </div>
+        </div>
+
+        {/* ERROR MESSAGE IF ANY */}
+        {errorMsg && (
+          <div className="mb-3 p-2 bg-rose-500/20 border border-rose-500/40 rounded-xl flex items-center gap-2 text-rose-200 text-xs">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {/* FORM */}
+        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+          {/* MOBILE NUMBER */}
+          <div>
+            <label className="block text-white/70 mb-1 font-medium">
+              {t.withdrawNumber}
+            </label>
+            <input
+              type="text"
+              required
+              value={recipientPhone}
+              onChange={(e) => setRecipientPhone(e.target.value)}
+              placeholder="017xxxxxxxx"
+              className="w-full bg-black/40 border border-white/20 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-purple-400 transition"
+            />
+          </div>
+
+          {/* WITHDRAWAL TIERS */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-white/80 font-bold flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>{isBn ? 'উইথড্রর পরিমাণ স্ল্যাবসমূহ:' : 'Withdrawal Tiers:'}</span>
+              </label>
+              <span className="text-[10px] text-emerald-300 font-mono font-bold">
+                সিলেক্ট: ৳{selectedTier.toLocaleString()}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {/* 100 INSTANT TIER */}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTier(100);
+                  setErrorMsg(null);
+                }}
+                className={`py-2 px-1 rounded-xl text-center border transition flex flex-col items-center justify-center cursor-pointer col-span-3 ${
+                  selectedTier === 100
+                    ? 'bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-600 text-white border-emerald-300 font-black shadow-[0_0_12px_rgba(16,185,129,0.5)]'
+                    : 'bg-emerald-950/30 text-emerald-300 border-emerald-500/30 hover:border-emerald-400'
+                }`}
+              >
+                <div className="flex items-center gap-1 font-mono text-sm font-bold">
+                  <span>৳ ১০০</span>
+                  <span className="text-[9px] px-1.5 py-0.2 bg-emerald-400/20 text-emerald-300 rounded font-sans">
+                    SavexPay ইনস্ট্যান্ট (যে কোনো দিন)
+                  </span>
+                </div>
+              </button>
+
+              {/* 9 REGULAR TIERS */}
+              {APPROVED_WITHDRAWAL_TIERS.map((tier) => {
+                const isSelected = selectedTier === tier;
+                const canAfford = currentBalance >= tier;
+
+                return (
+                  <button
+                    key={tier}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTier(tier);
+                      setErrorMsg(null);
+                    }}
+                    className={`py-2 px-1 rounded-xl text-center border transition flex flex-col items-center justify-center cursor-pointer ${
+                      isSelected
+                        ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white border-purple-300 font-black shadow-[0_0_12px_rgba(168,85,247,0.5)] scale-[1.02]'
+                        : canAfford
+                        ? 'bg-black/40 text-white/90 border-white/15 hover:border-purple-400/60 font-semibold'
+                        : 'bg-black/20 text-white/40 border-white/5 font-normal'
+                    }`}
+                  >
+                    <span className="font-mono text-xs">
+                      ৳ {tier.toLocaleString()}
+                    </span>
+                    <span className="text-[9px] mt-0.5 opacity-80">
+                      {isSelected ? '✓ নির্বাচিত' : (canAfford ? 'সক্ষম' : 'কম')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* SUBMIT BUTTON */}
+          <button
+            type="submit"
+            disabled={isProcessing || (!isInstant100 && hasWithdrawnToday)}
+            className={`w-full py-3 rounded-xl font-extrabold text-sm shadow-lg transition cursor-pointer flex items-center justify-center gap-2 ${
+              isProcessing || (!isInstant100 && hasWithdrawnToday)
+                ? 'bg-gray-600 text-white/50 cursor-not-allowed'
+                : 'bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 hover:from-emerald-400 hover:to-green-400 active:scale-[0.99] text-white shadow-emerald-950/40 border border-emerald-300'
+            }`}
+          >
+            {isProcessing ? (
+              <span>SavexPay সার্ভারে প্রসেস হচ্ছে...</span>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>
+                  {isInstant100
+                    ? (isBn ? 'SavexPay ১০০ টাকা উত্তোলন পাঠান' : 'Submit SavexPay 100 Payout')
+                    : `${isBn ? '৳ ' : 'Withdraw ৳ '}${selectedTier.toLocaleString()} ${isBn ? 'উইথড্র রিকোয়েস্ট পাঠান' : 'Now'}`}
+                </span>
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* RULES FOOTER */}
+        <div className="mt-3 pt-2 border-t border-white/10 text-[10px] text-white/70 space-y-0.5 bg-black/20 p-2 rounded-xl">
+          <p className="text-emerald-300 font-bold">
+            • SavexPay ১০০ টাকা ইনস্ট্যান্ট উত্তোলনের ক্ষেত্রে মঙ্গলবারের সীমাবদ্ধতা প্রযোজ্য নয়।
+          </p>
+          <p>
+            • নিয়মিত ৩৫০-১,১০,০০০ টাকার স্ল্যাবসমূহ প্রতি মঙ্গলবারে ১ বার উত্তোলনযোগ্য।
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};

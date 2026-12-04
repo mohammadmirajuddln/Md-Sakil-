@@ -1,0 +1,6 @@
+{
+  "merchantId": "2113922839195131905",
+  "secretKey": "3da090d4492732273294f651f01d4936",
+  "gatewayUrl": "https://api.savexpay.com",
+  "isLive": true
+}
