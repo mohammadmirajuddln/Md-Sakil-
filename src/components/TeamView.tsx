@@ -67,16 +67,16 @@ export const TeamView: React.FC<TeamViewProps> = ({
   // WhatsApp Share
   const handleShareWhatsApp = () => {
     const text = isBn
-      ? `🔥 Allads26 প্ল্যাটফর্মে যুক্ত হয়ে প্রতিদিন নিশ্চিত ইনকাম করুন! আমার রেফারেল কোড: ${user.referralCode}\nজয়েন লিংক: ${inviteUrl}`
-      : `🔥 Join Allads26 and earn daily guaranteed profits! My referral code: ${user.referralCode}\nJoin Link: ${inviteUrl}`;
+      ? `🔥 ad Bank প্ল্যাটফর্মে যুক্ত হয়ে প্রতিদিন নিশ্চিত ইনকাম করুন! আমার রেফারেল কোড: ${user.referralCode}\nজয়েন লিংক: ${inviteUrl}`
+      : `🔥 Join ad Bank and earn daily guaranteed profits! My referral code: ${user.referralCode}\nJoin Link: ${inviteUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   // Telegram Share
   const handleShareTelegram = () => {
     const text = isBn
-      ? `Allads26 ইনভেস্টমেন্ট ও ট্রেডিং প্ল্যাটফর্মে যোগ দিয়ে প্রতিদিন লাভ অর্জন করুন! রেফারেল কোড: ${user.referralCode}`
-      : `Join Allads26 Investment & Trading Platform! Referral Code: ${user.referralCode}`;
+      ? `ad Bank ইনভেস্টমেন্ট ও ট্রেডিং প্ল্যাটফর্মে যোগ দিয়ে প্রতিদিন লাভ অর্জন করুন! রেফারেল কোড: ${user.referralCode}`
+      : `Join ad Bank Investment & Trading Platform! Referral Code: ${user.referralCode}`;
     window.open(`https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(text)}`, '_blank');
   };
 

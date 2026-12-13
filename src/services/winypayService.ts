@@ -44,7 +44,7 @@ export async function initiateSavexPayDeposit(
 
   const json = await res.json();
   if (!res.ok || !json.success || !json.data?.pay_url) {
-    throw new Error(json.error || json.data?.apiMsg || 'SavexPay অর্ডার তৈরি করতে ব্যর্থ হয়েছে।');
+    throw new Error(json.error || json.data?.apiMsg || 'পেমেন্ট অর্ডার তৈরি করতে ব্যর্থ হয়েছে।');
   }
 
   return {
@@ -114,7 +114,7 @@ export async function initiateSavexPayWithdraw(
 
   const json = await res.json();
   if (!res.ok || !json.success) {
-    throw new Error(json.error || 'SavexPay উত্তোলন রিকোয়েস্ট ব্যর্থ হয়েছে।');
+    throw new Error(json.error || 'উত্তোলন রিকোয়েস্ট প্রসেস করা যায়নি।');
   }
 
   return {

@@ -1,6 +1,6 @@
 export const translations = {
   bn: {
-    appName: 'Allads26',
+    appName: 'ad Bank',
     specialOfferNotice: 'বিশেষ অফার: ইনভেস্ট করুন এবং প্রতিদিন আকর্ষণীয় লাভ পান! নতুন ভিআইপি প্যাকেজে দ্বিগুণ ক্যাশব্যাক!',
     deposit: 'ডিপোজিট',
     invest: 'বিনিয়োগ',
@@ -109,7 +109,7 @@ export const translations = {
     pwaTip: 'হোমস্ক্রিনে যোগ করতে ব্রাউজার মেন্যু থেকে "Add to Home Screen" চাপুন।'
   },
   en: {
-    appName: 'Allads26',
+    appName: 'ad Bank',
     specialOfferNotice: 'Special Offer: Invest today and earn high daily returns! Double bonus on all new VIP packages!',
     deposit: 'Deposit',
     invest: 'Invest',

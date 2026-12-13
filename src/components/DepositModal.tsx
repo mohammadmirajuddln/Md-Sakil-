@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowRight, RefreshCw, AlertCircle, ShieldCheck, CheckCircle2, ExternalLink, Clock } from 'lucide-react';
+import { X, ArrowRight, RefreshCw, AlertCircle, CheckCircle2, ExternalLink, Clock } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Language } from '../types';
 import { translations } from '../translations';
@@ -226,7 +226,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({
           <div className="py-2 text-center space-y-3.5 animate-scale-up">
             <div className="rounded-2xl bg-white text-gray-800 p-5 shadow-2xl space-y-3 border border-gray-100">
               <div className="inline-block px-3 py-1 rounded-full bg-[#E9F9EF] text-[#137333] font-bold text-xs tracking-wide">
-                SavexPay Verified
+                Verified Payment
               </div>
 
               <h3 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
@@ -235,8 +235,8 @@ export const DepositModal: React.FC<DepositModalProps> = ({
 
               <p className="text-xs text-gray-600 leading-relaxed">
                 {isBn
-                  ? 'SavexPay গেটওয়ে থেকে আপনার পেমেন্ট নিশ্চিত করা হয়েছে।'
-                  : 'Your payment has been verified by SavexPay gateway.'}
+                  ? 'পেমেন্ট গেটওয়ে থেকে আপনার পেমেন্ট নিশ্চিত করা হয়েছে।'
+                  : 'Your payment has been verified.'}
               </p>
 
               <div className="bg-[#F1F3F4] rounded-xl p-3 text-xs font-mono font-bold text-gray-900 break-all border border-gray-200">
@@ -278,8 +278,8 @@ export const DepositModal: React.FC<DepositModalProps> = ({
               </h3>
               <p className="text-xs text-white/70 mt-1 leading-relaxed">
                 {isBn
-                  ? 'নিচের বাটনে ক্লিক করে SavexPay পেমেন্ট পেজে গিয়ে পেমেন্ট সম্পন্ন করুন। পেমেন্ট শেষ হলে ব্যালেন্স অটোমেটিক যোগ হবে।'
-                  : 'Tap the button below to complete payment on SavexPay. Balance updates automatically once paid.'}
+                  ? 'নিচের বাটনে ক্লিক করে পেমেন্ট পেজে গিয়ে পেমেন্ট সম্পন্ন করুন। পেমেন্ট শেষ হলে ব্যালেন্স অটোমেটিক যোগ হবে।'
+                  : 'Tap the button below to complete payment. Balance updates automatically once paid.'}
               </p>
             </div>
 
@@ -315,7 +315,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({
               rel="noopener noreferrer"
               className="w-full py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-[#E2136E] via-pink-600 to-[#F97316] hover:opacity-95 text-white shadow-lg flex items-center justify-center gap-2 transition active:scale-95"
             >
-              <span>{isBn ? 'SavexPay পেমেন্ট পেজে যান' : 'Open SavexPay Checkout'}</span>
+              <span>{isBn ? 'পেমেন্ট পেজে যান' : 'Open Payment Checkout'}</span>
               <ExternalLink className="w-4 h-4" />
             </a>
 
@@ -355,9 +355,6 @@ export const DepositModal: React.FC<DepositModalProps> = ({
               <h3 className="text-lg font-extrabold text-[#b19ffb] tracking-wide">
                 {t.depositModalTitle}
               </h3>
-              <p className="text-xs text-emerald-300 font-medium mt-0.5">
-                {isBn ? 'SavexPay পেমেন্ট গেটওয়ে (অটোমেটিক)' : 'SavexPay Payment Gateway (Automatic)'}
-              </p>
             </div>
 
             {/* 1. PAYMENT CHANNEL */}
@@ -476,25 +473,20 @@ export const DepositModal: React.FC<DepositModalProps> = ({
                 {isLoading ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>{isBn ? 'SavexPay পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে...' : 'Redirecting to SavexPay...'}</span>
+                    <span>{isBn ? 'পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে...' : 'Redirecting to payment...'}</span>
                   </>
                 ) : (
                   <>
                     <span>
                       {isBn
-                        ? `SavexPay-তে ৳ ${Number(amount || 0).toLocaleString()} ডিপোজিট করুন`
-                        : `Deposit ৳${amount} via SavexPay`}
+                        ? `৳ ${Number(amount || 0).toLocaleString()} ডিপোজিট করুন`
+                        : `Deposit ৳${amount}`}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
             </form>
-
-            <div className="mt-4 pt-2.5 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-emerald-300 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{isBn ? 'সরাসরি SavexPay সার্ভারের সাথে সুরক্ষিত' : 'Directly secured with SavexPay'}</span>
-            </div>
           </div>
         )}
       </div>

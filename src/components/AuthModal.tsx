@@ -95,7 +95,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     const cleanPhone = phone.trim();
     if (cleanPhone.length < 11) {
-      setErrorMsg(isBn ? 'অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017xxxxxxxx)' : 'Please enter a valid 11-digit mobile number.');
+      setErrorMsg(isBn ? 'অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।' : 'Please enter a valid 11-digit mobile number.');
       return;
     }
 
@@ -266,7 +266,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="text-center mb-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-bold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Allads26 • Earning Platform</span>
+            <span>ad Bank • Earning Platform</span>
           </div>
 
           <h3 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-300 to-indigo-300 tracking-wide">
@@ -335,11 +335,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <Phone className="w-4 h-4" />
                 </div>
                 <input
-                  type="text"
+                  type="tel"
+                  autoComplete="off"
+                  inputMode="numeric"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="017xxxxxxxx"
+                  placeholder={isBn ? 'আপনার ১১ ডিজিটের মোবাইল নম্বর লিখুন' : 'Enter 11-digit mobile number'}
                   className="w-full bg-black/40 border border-white/20 rounded-xl pl-9 pr-3 py-2.5 text-white font-mono focus:outline-none focus:border-purple-400 transition"
                 />
               </div>
@@ -438,11 +440,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <Phone className="w-4 h-4" />
                 </div>
                 <input
-                  type="text"
+                  type="tel"
+                  autoComplete="off"
+                  inputMode="numeric"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="017xxxxxxxx"
+                  placeholder={isBn ? 'আপনার ১১ ডিজিটের মোবাইল নম্বর লিখুন' : 'Enter 11-digit mobile number'}
                   className="w-full bg-black/40 border border-white/20 rounded-xl pl-9 pr-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-400 transition"
                 />
               </div>

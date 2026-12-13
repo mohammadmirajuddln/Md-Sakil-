@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, PiggyBank, Trophy, UserPlus, User } from 'lucide-react';
+import { Home, PiggyBank, UserPlus, User } from 'lucide-react';
 import { PageType, Language } from '../types';
 import { translations } from '../translations';
 
@@ -41,20 +41,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <span>{t.invest}</span>
       </button>
 
-      {/* CENTER FLOATING BUTTON: WINNERS & LIVE MEMBERS */}
-      <div className="flex-1 flex justify-center -mt-6">
-        <button
-          onClick={() => onNavigate('tasks')}
-          title={t.tasks}
-          className={`w-12 h-12 rounded-full bg-gradient-to-tr from-[#193d28] via-[#2d1257] to-[#125435] border-2 border-[#10b981] shadow-[0_0_18px_rgba(16,185,129,0.65)] flex items-center justify-center text-white active:scale-95 transition hover:scale-105 cursor-pointer ${
-            currentPage === 'tasks' ? 'ring-2 ring-emerald-300' : ''
-          }`}
-        >
-          <Trophy className="w-6 h-6 text-amber-300 animate-pulse" />
-        </button>
-      </div>
-
-      {/* 4. REFERRAL (রেফারেল মেনু) */}
+      {/* 3. REFERRAL (রেফারেল মেনু) */}
       <button
         onClick={() => onNavigate('team')}
         className={`flex flex-col items-center gap-1 text-[11px] font-medium transition cursor-pointer flex-1 ${

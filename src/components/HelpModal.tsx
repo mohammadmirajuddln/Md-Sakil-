@@ -26,11 +26,11 @@ export const HelpModal: React.FC<HelpModalProps> = ({
     },
     {
       q: 'ডিপোজিট কতক্ষণে জমা হয়?',
-      a: 'বিকাশ বা নগদ-এ সেন্ড মানি করে সঠিক TrxID সাবমিট করার সাথে সাথেই অথবা ১ থেকে ৫ মিনিটের মধ্যে স্বয়ংক্রিয়ভাবে ব্যালেন্সে যোগ হয়ে যায়।'
+      a: 'বিকাশ বা নগদ সিলেক্ট করে পেমেন্ট পেজে গিয়ে পেমেন্ট সম্পন্ন করার সাথে সাথেই স্বয়ংক্রিয়ভাবে আপনার একাউন্ট ব্যালেন্সে টাকা যোগ হয়ে যায়।'
     },
     {
-      q: 'উইথড্র করার নিয়ম ও সময়সীমা কী?',
-      a: 'সর্বনিম্ন উইথড্র ৳৫০০। প্রতিদিন সকাল ১০টা থেকে রাত ৮টা পর্যন্ত উইথড্র রিকোয়েস্ট পাঠাতে পারবেন। ১ থেকে ২৪ ঘণ্টার মধ্যে আপনার নম্বরে টাকা পৌঁছে যাবে।'
+      q: 'উইথড্র করার নিয়ম ও চার্জ কী?',
+      a: 'নিয়মিত ৩৫০ থেকে ১,১০,০০০ টাকার স্ল্যাবসমূহ প্রতি মঙ্গলবার সম্পূর্ণ অটোমেটিক পদ্ধতিতে পাঠানো হয়। টাকা উত্তোলনের ক্ষেত্রে কোনো রকম ভ্যাট বা চার্জ নেওয়া হয় না।'
     },
     {
       q: 'রেফারাল কমিশন কীভাবে পাওয়া যায়?',
@@ -43,11 +43,11 @@ export const HelpModal: React.FC<HelpModalProps> = ({
     },
     {
       q: 'How fast is deposit approved?',
-      a: 'Once you Send Money via bKash or Nagad and submit your TrxID, funds are credited instantly or within 1-5 minutes.'
+      a: 'After selecting bKash or Nagad and completing checkout on the payment page, funds are credited automatically to your balance.'
     },
     {
-      q: 'What are the withdrawal rules?',
-      a: 'Minimum withdrawal is ৳500. Requests submitted between 10:00 AM and 8:00 PM are processed and credited to your wallet in 1-24 hours.'
+      q: 'What are the withdrawal rules and fees?',
+      a: 'Approved tiers (৳350–৳110,000) are processed automatically every Tuesday with zero VAT or extra fees.'
     },
     {
       q: 'How does team referral commission work?',
@@ -72,7 +72,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({
           {t.helpCenter}
         </h3>
         <p className="text-center text-xs text-white/60 mb-4">
-          Allads26 24/7 Official Support Channels
+          ad Bank 24/7 Official Support Channels
         </p>
 
         {/* SUPPORT BUTTONS */}
@@ -89,7 +89,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({
               </div>
               <div className="text-left">
                 <div className="font-bold text-white">{t.customerSupportTelegram}</div>
-                <span className="text-[10px] text-[#0088cc] font-mono">@Allads26_Official</span>
+                <span className="text-[10px] text-[#0088cc] font-mono">@adBank_Official</span>
               </div>
             </div>
             <span className="text-[11px] text-white/70 font-semibold group-hover:translate-x-0.5 transition">
@@ -98,7 +98,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({
           </a>
 
           <a
-            href="https://whatsapp.com"
+            href="https://wa.me/8801866906599"
             target="_blank"
             rel="noreferrer"
             className="flex items-center justify-between p-3 rounded-2xl bg-[#25D366]/20 border border-[#25D366]/40 hover:bg-[#25D366]/30 transition group text-xs"

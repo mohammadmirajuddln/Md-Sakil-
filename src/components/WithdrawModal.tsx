@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Wallet, AlertCircle, Calendar, CheckCircle2, Sparkles, Zap } from 'lucide-react';
+import { X, Wallet, AlertCircle, Calendar, CheckCircle2, Sparkles } from 'lucide-react';
 import { Language } from '../types';
 import { translations } from '../translations';
 import { BkashLogo, NagadLogo } from './PaymentLogos';
@@ -39,7 +39,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
 }) => {
   const [method, setMethod] = useState<'bkash' | 'nagad'>('bkash');
   const [recipientPhone, setRecipientPhone] = useState('');
-  const [selectedTier, setSelectedTier] = useState<number>(100);
+  const [selectedTier, setSelectedTier] = useState<number>(APPROVED_WITHDRAWAL_TIERS[0]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -61,6 +61,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
       setErrorMsg(null);
       setIsProcessing(false);
       setRecipientPhone('');
+      setSelectedTier(APPROVED_WITHDRAWAL_TIERS[0]);
     }
   }, [isOpen]);
 
@@ -68,8 +69,6 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
   const isBn = lang === 'bn';
 
   if (!isOpen) return null;
-
-  const isInstant100 = selectedTier === 100;
 
   const getNextTuesdayString = () => {
     const d = new Date();
@@ -82,33 +81,31 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!isInstant100) {
-      if (!isTuesdayActive) {
-        setErrorMsg(
-          isBn
-            ? 'নিয়মিত উত্তোলন প্রতি মঙ্গলবার চালু থাকে। অথবা তাৎক্ষণিক ১০০ টাকা উত্তোলন বেছে নিন।'
-            : 'Regular withdrawals are active on Tuesdays. Or select 100 BDT instant payout.'
-        );
-        return;
-      }
+    if (!isTuesdayActive) {
+      setErrorMsg(
+        isBn
+          ? 'নিয়মিত উত্তোলন প্রতি মঙ্গলবার চালু থাকে।'
+          : 'Withdrawals are active on Tuesdays.'
+      );
+      return;
+    }
 
-      if (hasWithdrawnToday) {
-        setErrorMsg(
-          isBn
-            ? 'আপনি ইতিমধ্যে এই মঙ্গলবারে ১ বার উইথড্র করেছেন। প্রতি মঙ্গলবারে সর্বোচ্চ ১ বার উইথড্র করা যাবে।'
-            : 'You have already withdrawn once this Tuesday. Maximum 1 withdrawal per Tuesday.'
-        );
-        return;
-      }
+    if (hasWithdrawnToday) {
+      setErrorMsg(
+        isBn
+          ? 'আপনি ইতিমধ্যে এই মঙ্গলবারে ১ বার উইথড্র করেছেন। প্রতি মঙ্গলবারে সর্বোচ্চ ১ বার উইথড্র করা যাবে।'
+          : 'You have already withdrawn once this Tuesday. Maximum 1 withdrawal per Tuesday.'
+      );
+      return;
+    }
 
-      if (!APPROVED_WITHDRAWAL_TIERS.includes(selectedTier)) {
-        setErrorMsg(
-          isBn
-            ? 'অনুগ্রহ করে অনুমোদিত পরিমাণের (৩৫০ থেকে ১,১০,০০০) একটি অথবা তাৎক্ষণিক ১০০ টাকা নির্বাচন করুন।'
-            : 'Please select one of the approved tiers or 100 BDT instant payout.'
-        );
-        return;
-      }
+    if (!APPROVED_WITHDRAWAL_TIERS.includes(selectedTier)) {
+      setErrorMsg(
+        isBn
+          ? 'অনুগ্রহ করে অনুমোদিত পরিমাণের (৩৫০ থেকে ১,১০,০০০) একটি নির্বাচন করুন।'
+          : 'Please select one of the approved withdrawal tiers.'
+      );
+      return;
     }
 
     if (selectedTier > currentBalance) {
@@ -134,15 +131,13 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
         userName
       );
 
-      if (!isInstant100) {
-        localStorage.setItem('allads26_last_tuesday_withdrawn', todayDateStr);
-        setHasWithdrawnToday(true);
-      }
+      localStorage.setItem('allads26_last_tuesday_withdrawn', todayDateStr);
+      setHasWithdrawnToday(true);
 
-      onSubmitWithdraw(selectedTier, method, cleanPhone, isInstant100);
+      onSubmitWithdraw(selectedTier, method, cleanPhone, false);
       onClose();
     } catch (err: any) {
-      console.error('SavexPay Payout Error:', err);
+      console.error('Payout Error:', err);
       setErrorMsg(
         err.message ||
           (isBn
@@ -177,72 +172,29 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
           </p>
         </div>
 
-        {/* INSTANT 100 TAKA WITHDRAWAL HIGHLIGHT BANNER */}
-        <div
-          onClick={() => {
-            setSelectedTier(100);
-            setErrorMsg(null);
-          }}
-          className={`p-3 rounded-2xl mb-3 border-2 cursor-pointer transition select-none flex items-center justify-between ${
-            isInstant100
-              ? 'border-emerald-400 bg-gradient-to-r from-emerald-950/80 via-emerald-900/60 to-purple-950/70 shadow-[0_0_18px_rgba(16,185,129,0.5)] scale-[1.01]'
-              : 'border-emerald-500/30 bg-emerald-950/30 hover:border-emerald-400/60'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-green-600 flex items-center justify-center text-white shadow font-black text-sm shrink-0">
-              <Zap className="w-5 h-5 fill-current" />
+        {/* TUESDAY WITHDRAWAL RULE BANNER */}
+        <div className="rounded-2xl p-2.5 mb-3 border bg-gradient-to-r from-purple-950/60 via-purple-900/40 to-indigo-950/60 border-purple-400/30 text-xs space-y-1">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 font-bold text-amber-300">
+              <Calendar className="w-3.5 h-3.5 text-amber-400" />
+              <span>{isBn ? 'নিয়মিত পে-আউট: প্রতি মঙ্গলবার' : 'Regular Payout: Every Tuesday'}</span>
             </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-black text-white">
-                  {isBn ? 'তাৎক্ষণিক ১০০ টাকা উত্তোলন' : 'Instant ৳100 Withdrawal'}
-                </span>
-                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-400 text-black font-extrabold">
-                  {isBn ? '২৪/৭ চালু' : 'ACTIVE'}
-                </span>
-              </div>
-              <span className="text-[10px] text-emerald-300 block font-medium mt-0.5">
-                {isBn ? 'প্রতিদিন সচল • সরাসরি আপনার নম্বরে তাৎক্ষণিক পেমেন্ট' : 'Available daily • Direct instant transfer'}
-              </span>
-            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              {isBn ? 'অটোমেটিক' : 'Automatic'}
+            </span>
           </div>
 
-          <div className="text-right shrink-0 ml-2">
-            <span className="text-base font-black text-[#2ecc71] font-mono block">
-              ৳ ১০০
+          <div className="flex items-center justify-between text-[10px] text-white/80 pt-0.5 border-t border-white/10">
+            <span>
+              {isActualTuesday
+                ? (isBn ? '🟢 আজ মঙ্গলবার — নিয়মিত উত্তোলন সক্রিয় রয়েছে।' : '🟢 Today is Tuesday — Withdrawals active.')
+                : (isBn ? `পরবর্তী নিয়মিত পে-আউট: ${getNextTuesdayString()}` : `Next regular payout: Next Tuesday`)}
             </span>
-            <span className="text-[9px] text-white/70">
-              {isInstant100 ? (isBn ? '✓ নির্বাচিত' : 'Selected') : (isBn ? 'ক্লিক করুন' : 'Select')}
+            <span className="text-[9px] text-emerald-300 font-bold">
+              {isBn ? '✓ ভেরিফাইড' : '✓ Verified'}
             </span>
           </div>
         </div>
-
-        {/* TUESDAY WITHDRAWAL RULE BANNER (Applies only for regular tiers > 100) */}
-        {!isInstant100 && (
-          <div className="rounded-2xl p-2.5 mb-3 border bg-gradient-to-r from-purple-950/60 via-purple-900/40 to-indigo-950/60 border-purple-400/30 text-xs space-y-1">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-bold text-amber-300">
-                <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                <span>{isBn ? 'নিয়মিত পে-আউট: প্রতি মঙ্গলবার' : 'Regular Payout: Every Tuesday'}</span>
-              </div>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                {isBn ? 'অটোমেটিক' : 'Automatic'}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between text-[10px] text-white/80 pt-0.5 border-t border-white/10">
-              <span>
-                {isActualTuesday
-                  ? (isBn ? '🟢 আজ মঙ্গলবার — নিয়মিত উত্তোলন সক্রিয় রয়েছে।' : '🟢 Today is Tuesday — Withdrawals active.')
-                  : (isBn ? `পরবর্তী নিয়মিত পে-আউট: ${getNextTuesdayString()}` : `Next regular payout: Next Tuesday`)}
-              </span>
-              <span className="text-[9px] text-emerald-300 font-bold">
-                {isBn ? '✓ ভেরিফাইড' : '✓ Verified'}
-              </span>
-            </div>
-          </div>
-        )}
 
         {/* CURRENT BALANCE */}
         <div className="bg-black/40 rounded-xl p-2.5 mb-3 flex items-center justify-between border border-white/10 text-xs">
@@ -347,27 +299,6 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
             </div>
 
             <div className="grid grid-cols-3 gap-1.5">
-              {/* 100 INSTANT TIER */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedTier(100);
-                  setErrorMsg(null);
-                }}
-                className={`py-2 px-1 rounded-xl text-center border transition flex flex-col items-center justify-center cursor-pointer col-span-3 ${
-                  selectedTier === 100
-                    ? 'bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-600 text-white border-emerald-300 font-black shadow-[0_0_12px_rgba(16,185,129,0.5)]'
-                    : 'bg-emerald-950/30 text-emerald-300 border-emerald-500/30 hover:border-emerald-400'
-                }`}
-              >
-                <div className="flex items-center gap-1.5 font-mono text-sm font-bold">
-                  <span>৳ ১০০</span>
-                  <span className="text-[9px] px-1.5 py-0.5 bg-emerald-400/20 text-emerald-200 rounded font-sans">
-                    {isBn ? 'তাৎক্ষণিক পে-আউট (প্রতিদিন চালু)' : 'Instant Payout (Daily)'}
-                  </span>
-                </div>
-              </button>
-
               {/* 9 REGULAR TIERS */}
               {APPROVED_WITHDRAWAL_TIERS.map((tier) => {
                 const isSelected = selectedTier === tier;
@@ -404,9 +335,9 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
           {/* SUBMIT BUTTON */}
           <button
             type="submit"
-            disabled={isProcessing || (!isInstant100 && hasWithdrawnToday)}
+            disabled={isProcessing || hasWithdrawnToday}
             className={`w-full py-3 rounded-xl font-extrabold text-sm shadow-lg transition cursor-pointer flex items-center justify-center gap-2 ${
-              isProcessing || (!isInstant100 && hasWithdrawnToday)
+              isProcessing || hasWithdrawnToday
                 ? 'bg-gray-600 text-white/50 cursor-not-allowed'
                 : 'bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 hover:from-emerald-400 hover:to-green-400 active:scale-[0.99] text-white shadow-emerald-950/40 border border-emerald-300'
             }`}
@@ -417,9 +348,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
               <>
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  {isInstant100
-                    ? (isBn ? '৳ ১০০ তাৎক্ষণিক উত্তোলন কনফার্ম করুন' : 'Confirm ৳100 Instant Withdrawal')
-                    : `${isBn ? '৳ ' : 'Withdraw ৳ '}${selectedTier.toLocaleString()} ${isBn ? 'উত্তোলন রিকোয়েস্ট পাঠান' : 'Now'}`}
+                  {`${isBn ? '৳ ' : 'Withdraw ৳ '}${selectedTier.toLocaleString()} ${isBn ? 'উত্তোলন রিকোয়েস্ট পাঠান' : 'Now'}`}
                 </span>
               </>
             )}
@@ -430,8 +359,8 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
         <div className="mt-3 pt-2 border-t border-white/10 text-[10px] text-white/80 space-y-1 bg-black/25 p-2.5 rounded-xl leading-relaxed">
           <p className="text-emerald-300 font-semibold">
             ✓ {isBn
-              ? '১০০ টাকার তাৎক্ষণিক উত্তোলন প্রতিদিন ২৪ ঘণ্টা চালু থাকে এবং দ্রুততম সময়ে একাউন্টে পৌঁছে যায়।'
-              : '৳100 instant withdrawals are available 24/7 with rapid automated delivery.'}
+              ? 'টাকা উত্তোলনের ক্ষেত্রে কোনো রকম ভ্যাট বা চার্জ নেওয়া হয় না।'
+              : 'Zero VAT or extra fee is charged on withdrawals.'}
           </p>
           <p className="text-white/75">
             ✓ {isBn

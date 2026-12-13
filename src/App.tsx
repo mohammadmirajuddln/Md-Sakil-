@@ -14,7 +14,6 @@ import { Header } from './components/Header';
 import { NoticeBar } from './components/NoticeBar';
 import { MenuGrid } from './components/MenuGrid';
 import { BannerSlider } from './components/BannerSlider';
-import { CountdownTimer } from './components/CountdownTimer';
 import { VipCard } from './components/VipCard';
 import { FixedDepositView } from './components/FixedDepositView';
 import { AccountView } from './components/AccountView';
@@ -241,7 +240,7 @@ export default function App() {
     const newTx: Transaction = {
       id: `tx-${Date.now()}`,
       type: 'deposit',
-      title: `${method === 'bkash' ? 'bKash' : 'Nagad'} Deposit (SavexPay)`,
+      title: `${method === 'bkash' ? 'bKash' : 'Nagad'} Deposit`,
       amount,
       date: dateStr,
       status: 'completed',
@@ -318,8 +317,8 @@ export default function App() {
       id: `tx-${Date.now()}`,
       type: 'withdraw',
       title: isInstant
-        ? `SavexPay Payout (${method === 'bkash' ? 'bKash' : 'Nagad'})`
-        : `Withdraw to ${method === 'bkash' ? 'bKash' : 'Nagad'}`,
+        ? `${method === 'bkash' ? 'bKash' : 'Nagad'} Instant Withdraw`
+        : `${method === 'bkash' ? 'bKash' : 'Nagad'} Withdraw`,
       amount,
       date: dateStr,
       status: 'completed',
@@ -634,9 +633,6 @@ export default function App() {
               onExploreVip={scrollToVip}
               onExploreInvest={() => setCurrentPage('invest')}
             />
-
-            {/* LIVE BANGLADESH COUNTDOWN TIMER */}
-            <CountdownTimer lang={lang} />
 
             {/* VIP PACKAGES LIST (A1 to A10) */}
             <div className="pt-2">

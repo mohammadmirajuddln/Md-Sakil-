@@ -69,7 +69,11 @@ export const AccountView: React.FC<AccountViewProps> = ({
         </div>
 
         <h2 className="text-xl font-bold text-white tracking-wide">{user.username}</h2>
-        <p className="text-xs text-white/70 font-mono mt-0.5">{user.phone}</p>
+        <p className="text-xs text-white/70 font-mono mt-0.5">
+          {user.phone && user.phone !== '01700000000'
+            ? user.phone
+            : (lang === 'bn' ? 'অ্যাকাউন্টে লগইন করুন' : 'Sign in to your account')}
+        </p>
 
         {/* BALANCE CARD */}
         <div className="mt-4 bg-black/40 backdrop-blur-md p-4 rounded-2xl border border-white/10 shadow-lg">
@@ -105,7 +109,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
               <span className="font-semibold">{lang === 'bn' ? 'উইথড্র: প্রতি মঙ্গলবার' : 'Withdraw: Every Tuesday'}</span>
             </span>
             <span className="font-mono text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-md border border-emerald-400/30">
-              {lang === 'bn' ? 'SavexPay: ১০০ টাকা (যে কোনো দিন)' : 'SavexPay: ৳100 (Any day)'}
+              {lang === 'bn' ? 'কোনো ভ্যাট/চার্জ নেই (০% ফি)' : '0% VAT / No Fee'}
             </span>
           </div>
         </div>
@@ -202,29 +206,31 @@ export const AccountView: React.FC<AccountViewProps> = ({
           <ChevronRight className="w-4 h-4 text-white/40" />
         </div>
 
-        {/* WINYPAY LIVE GATEWAY STATUS CHECKER CARD */}
-        <div
-          onClick={onOpenWinyPayStatus}
-          className="cursor-pointer p-3.5 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-black/40 to-purple-950/70 border border-emerald-400/40 flex items-center justify-between hover:border-emerald-300 transition shadow-lg"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
-              <Server className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white flex items-center gap-2">
-                <span>{lang === 'bn' ? 'SavexPay গেটওয়ে স্ট্যাটাস' : 'SavexPay Gateway Status'}</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-400 text-black font-extrabold uppercase">
-                  LIVE
-                </span>
+        {/* GATEWAY STATUS CHECKER CARD (ADMIN ONLY) */}
+        {isAdmin && onOpenWinyPayStatus && (
+          <div
+            onClick={onOpenWinyPayStatus}
+            className="cursor-pointer p-3.5 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-black/40 to-purple-950/70 border border-emerald-400/40 flex items-center justify-between hover:border-emerald-300 transition shadow-lg"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
+                <Server className="w-5 h-5" />
               </div>
-              <p className="text-[11px] text-emerald-300/80 font-mono">
-                SavexPay API • Live bKash & Nagad Gateway
-              </p>
+              <div>
+                <div className="text-xs font-bold text-white flex items-center gap-2">
+                  <span>{lang === 'bn' ? 'পেমেন্ট গেটওয়ে স্ট্যাটাস' : 'Payment Gateway Status'}</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-400 text-black font-extrabold uppercase">
+                    LIVE
+                  </span>
+                </div>
+                <p className="text-[11px] text-emerald-300/80 font-mono">
+                  Admin Only • Live bKash & Nagad Gateway
+                </p>
+              </div>
             </div>
+            <ChevronRight className="w-4 h-4 text-white/40" />
           </div>
-          <ChevronRight className="w-4 h-4 text-white/40" />
-        </div>
+        )}
 
         {/* TRANSACTION HISTORY */}
         <div className="bg-white/[0.05] p-4 rounded-2xl border border-white/10">
@@ -308,7 +314,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
               <span>{lang === 'bn' ? 'একাউন্ট ব্যবস্থাপনা ও লগইন' : 'Account & Access'}</span>
             </h4>
             <span className="text-[10px] text-white/50 font-mono">
-              {user.phone}
+              {user.phone && user.phone !== '01700000000' ? user.phone : ''}
             </span>
           </div>
 
@@ -341,16 +347,18 @@ export const AccountView: React.FC<AccountViewProps> = ({
           )}
         </div>
 
-        {/* SECURITY & RESET */}
-        <div className="pt-2 flex justify-center">
-          <button
-            onClick={onResetData}
-            className="flex items-center gap-1.5 text-xs text-white/40 hover:text-white/80 transition"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Demo Data</span>
-          </button>
-        </div>
+        {/* ADMIN RESET */}
+        {isAdmin && (
+          <div className="pt-2 flex justify-center">
+            <button
+              onClick={onResetData}
+              className="flex items-center gap-1.5 text-xs text-white/40 hover:text-white/80 transition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{lang === 'bn' ? 'অ্যাডমিন ক্যাশ রিসেট' : 'Reset Cache'}</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
