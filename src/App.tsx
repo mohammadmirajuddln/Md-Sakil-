@@ -8,6 +8,7 @@ import confetti from 'canvas-confetti';
 import { Language, PageType, VIPPackage, UserProfile, Transaction, InvestmentRecord } from './types';
 import { VIP_PACKAGES, INITIAL_TRANSACTIONS } from './data/vipData';
 import { translations } from './translations';
+import { querySavexPayOrder } from './services/winypayService';
 
 import { Header } from './components/Header';
 import { NoticeBar } from './components/NoticeBar';
@@ -165,6 +166,34 @@ export default function App() {
         }
       })
       .catch(() => {});
+    // Check if returning from a direct SavexPay checkout redirect
+    try {
+      const rawPending = localStorage.getItem('savexpay_pending_order');
+      if (rawPending) {
+        const pending = JSON.parse(rawPending);
+        if (pending?.orderId && Date.now() - (pending.createdAt || 0) < 2 * 60 * 60 * 1000) {
+          querySavexPayOrder(pending.orderId)
+            .then((res) => {
+              if (!cancelled && res.paid) {
+                localStorage.removeItem('savexpay_pending_order');
+                handleDepositSubmit(
+                  Number(res.amount || pending.amount || 0),
+                  (pending.method || 'bkash') as 'bkash' | 'nagad',
+                  pending.phone || user.phone,
+                  pending.orderId,
+                  res.balance
+                );
+              }
+            })
+            .catch(() => {});
+        } else {
+          localStorage.removeItem('savexpay_pending_order');
+        }
+      }
+    } catch {
+      // ignore
+    }
+
     return () => {
       cancelled = true;
     };
@@ -308,7 +337,7 @@ export default function App() {
 
     addToast(
       isInstant
-        ? (lang === 'bn' ? 'SavexPay ১০০ টাকা উত্তোলন সফল হয়েছে!' : 'SavexPay 100 BDT Payout Successful!')
+        ? (lang === 'bn' ? '৳ ১০০ তাৎক্ষণিক উত্তোলন সফল হয়েছে! দ্রুত আপনার নম্বরে পৌঁছে যাবে।' : '৳100 Instant Payout Successful!')
         : t.withdrawSuccessMsg,
       'success'
     );

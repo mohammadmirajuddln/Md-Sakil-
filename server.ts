@@ -13,17 +13,26 @@ const __dirname = path.dirname(__filename);
 // ==========================================
 const SAVEX_CONFIG_FILE = path.join(__dirname, 'savexpay-config.json');
 
-function getSavexConfig(): { merchantId: string; secretKey: string; gatewayUrl: string; isLive: boolean } {
+function getSavexConfig(): {
+  merchantId: string;
+  secretKey: string;
+  gatewayUrl: string;
+  isLive: boolean;
+  bkashPayType: number;
+  nagadPayType: number;
+} {
   try {
     if (fs.existsSync(SAVEX_CONFIG_FILE)) {
       const raw = fs.readFileSync(SAVEX_CONFIG_FILE, 'utf-8');
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         return {
-          merchantId: parsed.merchantId || process.env.SAVEXPAY_MERCHANT_ID || '2113922839195131905',
-          secretKey: parsed.secretKey || process.env.SAVEXPAY_SECRET_KEY || '3da090d4492732273294f651f01d4936',
+          merchantId: parsed.merchantId || process.env.SAVEXPAY_MERCHANT_ID || '2131054240518688769',
+          secretKey: parsed.secretKey || process.env.SAVEXPAY_SECRET_KEY || 'c335fc9d65dc84fbacf2d927f93d099d',
           gatewayUrl: parsed.gatewayUrl || 'https://api.savexpay.com',
-          isLive: parsed.isLive !== false
+          isLive: parsed.isLive !== false,
+          bkashPayType: Number(parsed.bkashPayType) || 102,
+          nagadPayType: Number(parsed.nagadPayType) || 101
         };
       }
     }
@@ -31,10 +40,12 @@ function getSavexConfig(): { merchantId: string; secretKey: string; gatewayUrl: 
     console.error('Error reading savexpay-config.json:', e);
   }
   return {
-    merchantId: process.env.SAVEXPAY_MERCHANT_ID || '2113922839195131905',
-    secretKey: process.env.SAVEXPAY_SECRET_KEY || '3da090d4492732273294f651f01d4936',
+    merchantId: process.env.SAVEXPAY_MERCHANT_ID || '2131054240518688769',
+    secretKey: process.env.SAVEXPAY_SECRET_KEY || 'c335fc9d65dc84fbacf2d927f93d099d',
     gatewayUrl: 'https://api.savexpay.com',
-    isLive: true
+    isLive: true,
+    bkashPayType: 102,
+    nagadPayType: 101
   };
 }
 
@@ -78,20 +89,24 @@ async function startServer() {
         gatewayUrl: cfg.gatewayUrl,
         hasSecretKey: Boolean(cfg.secretKey && cfg.secretKey.length > 0),
         secretKeyPreview: cfg.secretKey ? `${cfg.secretKey.slice(0, 4)}••••${cfg.secretKey.slice(-4)}` : '',
-        isLive: cfg.isLive
+        isLive: cfg.isLive,
+        bkashPayType: cfg.bkashPayType,
+        nagadPayType: cfg.nagadPayType
       }
     });
   });
 
   app.post('/api/savexpay/config', (req, res) => {
     try {
-      const { merchantId, secretKey, gatewayUrl, isLive } = req.body;
+      const { merchantId, secretKey, gatewayUrl, isLive, bkashPayType, nagadPayType } = req.body;
       const current = getSavexConfig();
       const updated = {
         merchantId: (merchantId || current.merchantId || '').trim(),
         secretKey: secretKey !== undefined ? (secretKey || '').trim() : current.secretKey,
         gatewayUrl: (gatewayUrl || current.gatewayUrl || 'https://api.savexpay.com').trim(),
-        isLive: isLive !== undefined ? Boolean(isLive) : current.isLive
+        isLive: isLive !== undefined ? Boolean(isLive) : current.isLive,
+        bkashPayType: bkashPayType !== undefined ? Number(bkashPayType) || 102 : current.bkashPayType,
+        nagadPayType: nagadPayType !== undefined ? Number(nagadPayType) || 101 : current.nagadPayType
       };
       saveSavexConfig(updated);
       return res.json({ success: true, message: 'SavexPay configuration updated successfully.' });
@@ -169,8 +184,8 @@ async function startServer() {
       }
 
       const orderId = order_id || `ORD_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-      // PayType: nagad = 1, bkash = 2, rocket = 3
-      const numericPayType = pay_type === 'nagad' ? 1 : pay_type === 'rocket' ? 3 : 2;
+      // SavexPay active Payin PayType codes (verified: nagad = 101, bkash = 102)
+      const numericPayType = pay_type === 'nagad' ? cfg.nagadPayType : pay_type === 'rocket' ? 103 : cfg.bkashPayType;
       const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || '127.0.0.1';
 
       const proto = (req.headers['x-forwarded-proto'] as string)?.split(',')[0]?.trim() || req.protocol || 'https';

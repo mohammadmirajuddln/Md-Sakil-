@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowRight, RefreshCw, AlertCircle, ShieldCheck, CheckCircle2, ExternalLink, Clock, Phone } from 'lucide-react';
+import { X, ArrowRight, RefreshCw, AlertCircle, ShieldCheck, CheckCircle2, ExternalLink, Clock } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Language } from '../types';
 import { translations } from '../translations';
 import { BkashLogo, NagadLogo } from './PaymentLogos';
 import { initiateSavexPayDeposit, querySavexPayOrder } from '../services/winypayService';
+import { VIP_PACKAGES } from '../data/vipData';
 
 interface DepositModalProps {
   isOpen: boolean;
@@ -33,8 +34,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({
   onSubmitDeposit
 }) => {
   const [method, setMethod] = useState<'bkash' | 'nagad'>('bkash');
-  const [amount, setAmount] = useState<string>(initialAmount || '100');
-  const [payerPhone, setPayerPhone] = useState<string>(userPhone || '');
+  const [amount, setAmount] = useState<string>(initialAmount || String(VIP_PACKAGES[0].price));
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -67,12 +67,6 @@ export const DepositModal: React.FC<DepositModalProps> = ({
   }, [initialAmount]);
 
   useEffect(() => {
-    if (userPhone && userPhone !== '01700000000') {
-      setPayerPhone(userPhone);
-    }
-  }, [userPhone]);
-
-  useEffect(() => {
     if (isOpen) {
       setIsLoading(false);
       setIsVerifying(false);
@@ -80,11 +74,8 @@ export const DepositModal: React.FC<DepositModalProps> = ({
       setPendingOrder(null);
       setConfirmedOrder(null);
       creditedOrderRef.current = null;
-      if (userPhone && userPhone !== '01700000000') {
-        setPayerPhone(userPhone);
-      }
     }
-  }, [isOpen, userPhone]);
+  }, [isOpen]);
 
   // Automatic polling while waiting for SavexPay checkout completion
   useEffect(() => {
@@ -106,7 +97,10 @@ export const DepositModal: React.FC<DepositModalProps> = ({
 
   if (!isOpen) return null;
 
-  const quickAmounts = ['100', '300', '900', '2350', '5900', '14750', '36800'];
+  const vipAmountList = VIP_PACKAGES.map((pkg) => ({
+    label: pkg.name,
+    value: String(pkg.price)
+  }));
 
   const handlePaymentConfirmed = (
     order: { orderId: string; amount: number; method: 'bkash' | 'nagad'; phone: string },
@@ -133,19 +127,14 @@ export const DepositModal: React.FC<DepositModalProps> = ({
     setPendingOrder(null);
   };
 
-  // Step 1: Create real SavexPay Payin order (NO premature balance credit)
+  // Step 1: Create SavexPay order and immediately redirect user to SavexPay payment page
   const handleCreateSavexOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     const val = Number(amount);
-    const cleanPhone = payerPhone.trim();
+    const effectivePhone = (userPhone && userPhone.trim().length >= 10 ? userPhone : '01700000000').trim();
 
     if (!val || val < 100) {
       setErrorMsg(isBn ? 'সর্বনিম্ন ১০০ টাকা ডিপোজিট করতে হবে।' : 'Minimum deposit amount is 100 BDT.');
-      return;
-    }
-
-    if (!cleanPhone || cleanPhone.length < 11) {
-      setErrorMsg(isBn ? 'আপনার সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন।' : 'Please enter your valid 11-digit mobile number.');
       return;
     }
 
@@ -153,9 +142,24 @@ export const DepositModal: React.FC<DepositModalProps> = ({
     setIsLoading(true);
 
     try {
-      const res = await initiateSavexPayDeposit(val, method, cleanPhone, userName);
+      const res = await initiateSavexPayDeposit(val, method, effectivePhone, userName);
       if (!res.payUrl) {
         throw new Error(isBn ? 'SavexPay পেমেন্ট লিংক পাওয়া যায়নি।' : 'SavexPay payment URL not received.');
+      }
+
+      const orderInfo = {
+        orderId: res.orderId,
+        payUrl: res.payUrl,
+        amount: val,
+        method,
+        phone: effectivePhone,
+        createdAt: Date.now()
+      };
+
+      try {
+        localStorage.setItem('savexpay_pending_order', JSON.stringify(orderInfo));
+      } catch {
+        // ignore storage errors
       }
 
       setPendingOrder({
@@ -163,18 +167,20 @@ export const DepositModal: React.FC<DepositModalProps> = ({
         payUrl: res.payUrl,
         amount: val,
         method,
-        phone: cleanPhone
+        phone: effectivePhone
       });
+
+      // Immediately navigate to SavexPay checkout page
+      window.location.href = res.payUrl;
     } catch (err: any) {
       console.error('SavexPay Deposit Error:', err);
+      setIsLoading(false);
       setErrorMsg(
         err.message ||
           (isBn
             ? 'SavexPay সার্ভারের সাথে সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।'
             : 'Failed to connect to SavexPay gateway.')
       );
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -408,22 +414,29 @@ export const DepositModal: React.FC<DepositModalProps> = ({
                 <span>{isBn ? 'ডিপোজিটের পরিমাণ নির্বাচন করুন:' : 'Select Amount:'}</span>
                 <span className="text-emerald-400 font-mono font-bold">৳ {Number(amount || 0).toLocaleString()}</span>
               </label>
-              <div className="grid grid-cols-4 gap-1.5">
-                {quickAmounts.map((q) => (
+              <div className="grid grid-cols-2 gap-1.5">
+                {vipAmountList.map((item) => (
                   <button
-                    key={q}
+                    key={item.label}
                     type="button"
                     onClick={() => {
-                      setAmount(q);
+                      setAmount(item.value);
                       setErrorMsg(null);
                     }}
-                    className={`text-xs py-2 px-1 rounded-xl border font-mono transition cursor-pointer ${
-                      amount === q
-                        ? 'bg-gradient-to-tr from-emerald-600 to-green-600 border-emerald-400 text-white font-black shadow-[0_0_12px_rgba(16,185,129,0.5)] scale-[1.03]'
+                    className={`flex items-center justify-between text-xs py-2 px-2.5 rounded-xl border font-mono transition cursor-pointer ${
+                      amount === item.value
+                        ? 'bg-gradient-to-tr from-emerald-600 to-green-600 border-emerald-400 text-white font-black shadow-[0_0_12px_rgba(16,185,129,0.5)] scale-[1.02]'
                         : 'bg-black/30 border-white/10 text-white/80 hover:bg-white/10'
                     }`}
                   >
-                    ৳{Number(q).toLocaleString()}
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded font-extrabold ${
+                        amount === item.value ? 'bg-black/25 text-amber-200' : 'bg-white/10 text-amber-300'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                    <span>৳{Number(item.value).toLocaleString()}</span>
                   </button>
                 ))}
               </div>
@@ -437,25 +450,8 @@ export const DepositModal: React.FC<DepositModalProps> = ({
               </div>
             )}
 
-            {/* 3. FORM -> SUBMIT TO SAVEXPAY GATEWAY */}
+            {/* 3. FORM -> DIRECTLY REDIRECT TO SAVEXPAY PAYMENT PAGE */}
             <form onSubmit={handleCreateSavexOrder} className="space-y-3 text-xs">
-              <div>
-                <label className="block text-white/70 mb-1 font-medium">
-                  {isBn ? 'আপনার একাউন্ট/পেমেন্ট মোবাইল নম্বর:' : 'Your Mobile Number:'}
-                </label>
-                <div className="relative">
-                  <Phone className="w-3.5 h-3.5 text-white/40 absolute left-3 top-3" />
-                  <input
-                    type="tel"
-                    required
-                    value={payerPhone}
-                    onChange={(e) => setPayerPhone(e.target.value)}
-                    placeholder="017xxxxxxxx"
-                    className="w-full bg-black/40 border border-white/20 rounded-xl pl-8 pr-3.5 py-2 text-white font-mono font-bold text-sm focus:outline-none focus:border-emerald-400 transition"
-                  />
-                </div>
-              </div>
-
               <div>
                 <label className="block text-white/70 mb-1 font-medium">
                   {isBn ? 'অন্য পরিমাণ লিখুন (টাকা):' : 'Custom Amount (BDT):'}
@@ -471,7 +467,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({
                 />
               </div>
 
-              {/* SUBMIT BUTTON -> CREATES REAL SAVEXPAY ORDER */}
+              {/* SUBMIT BUTTON -> CREATES SAVEXPAY ORDER & REDIRECTS IMMEDIATELY */}
               <button
                 type="submit"
                 disabled={isLoading}
@@ -480,7 +476,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({
                 {isLoading ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>{isBn ? 'SavexPay গেটওয়েতে সংযোগ হচ্ছে...' : 'Connecting to SavexPay...'}</span>
+                    <span>{isBn ? 'SavexPay পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে...' : 'Redirecting to SavexPay...'}</span>
                   </>
                 ) : (
                   <>

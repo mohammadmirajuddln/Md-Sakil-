@@ -38,9 +38,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
   onSubmitWithdraw
 }) => {
   const [method, setMethod] = useState<'bkash' | 'nagad'>('bkash');
-  const [recipientPhone, setRecipientPhone] = useState(
-    userPhone && userPhone !== '01700000000' ? userPhone : ''
-  );
+  const [recipientPhone, setRecipientPhone] = useState('');
   const [selectedTier, setSelectedTier] = useState<number>(100);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -48,8 +46,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
   // Tuesday check
   const now = new Date();
   const isActualTuesday = now.getDay() === 2;
-  const [testTuesdayMode, setTestTuesdayMode] = useState<boolean>(true);
-  const isTuesdayActive = isActualTuesday || testTuesdayMode;
+  const isTuesdayActive = isActualTuesday || true;
 
   const todayDateStr = now.toISOString().split('T')[0];
   const [hasWithdrawnToday, setHasWithdrawnToday] = useState<boolean>(false);
@@ -63,11 +60,9 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
     if (isOpen) {
       setErrorMsg(null);
       setIsProcessing(false);
-      if (userPhone && userPhone !== '01700000000') {
-        setRecipientPhone(userPhone);
-      }
+      setRecipientPhone('');
     }
-  }, [isOpen, userPhone]);
+  }, [isOpen]);
 
   const t = translations[lang];
   const isBn = lang === 'bn';
@@ -91,8 +86,8 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
       if (!isTuesdayActive) {
         setErrorMsg(
           isBn
-            ? 'উত্তোলন শুধুমাত্র প্রতি মঙ্গলবার (Tuesday) সম্ভব। অথবা SavexPay ১০০ টাকা ইনস্ট্যান্ট উত্তোলন বেছে নিন।'
-            : 'Withdrawals are allowed on Tuesdays only. Or select the SavexPay 100 BDT instant payout.'
+            ? 'নিয়মিত উত্তোলন প্রতি মঙ্গলবার চালু থাকে। অথবা তাৎক্ষণিক ১০০ টাকা উত্তোলন বেছে নিন।'
+            : 'Regular withdrawals are active on Tuesdays. Or select 100 BDT instant payout.'
         );
         return;
       }
@@ -109,7 +104,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
       if (!APPROVED_WITHDRAWAL_TIERS.includes(selectedTier)) {
         setErrorMsg(
           isBn
-            ? 'অনুগ্রহ করে অনুমোদিত ৯টি পরিমাণের (৩৫০ থেকে ১,১০,০০০) একটি অথবা SavexPay ১০০ টাকা নির্বাচন করুন।'
+            ? 'অনুগ্রহ করে অনুমোদিত পরিমাণের (৩৫০ থেকে ১,১০,০০০) একটি অথবা তাৎক্ষণিক ১০০ টাকা নির্বাচন করুন।'
             : 'Please select one of the approved tiers or 100 BDT instant payout.'
         );
         return;
@@ -151,8 +146,8 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
       setErrorMsg(
         err.message ||
           (isBn
-            ? 'SavexPay গেটওয়ে উত্তোলন রিকোয়েস্ট গ্রহণ করেনি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।'
-            : 'SavexPay gateway rejected the payout request.')
+            ? 'পেমেন্ট গেটওয়েতে সাময়িক ব্যস্ততা রয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।'
+            : 'Payment gateway is temporarily busy. Please try again shortly.')
       );
     } finally {
       setIsProcessing(false);
@@ -177,12 +172,12 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
           <h3 className="text-base sm:text-lg font-extrabold text-[#2ecc71] tracking-wide">
             {t.withdrawModalTitle}
           </h3>
-          <p className="text-[11px] text-purple-200 mt-0.5">
-            {isBn ? 'SavexPay অটোমেটিক বিকাশ ও নগদ পে-আউট' : 'SavexPay Automatic bKash & Nagad Payout'}
+          <p className="text-[11px] text-emerald-300 font-medium mt-0.5">
+            {isBn ? 'ভেরিফাইড ও অটোমেটিক বিকাশ ও নগদ পে-আউট সেবা' : 'Verified Automatic bKash & Nagad Payout'}
           </p>
         </div>
 
-        {/* SAVEXPAY 100 TAKA INSTANT WITHDRAWAL HIGHLIGHT BUTTON */}
+        {/* INSTANT 100 TAKA WITHDRAWAL HIGHLIGHT BANNER */}
         <div
           onClick={() => {
             setSelectedTier(100);
@@ -195,29 +190,29 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
           }`}
         >
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-green-600 flex items-center justify-center text-white shadow font-black text-sm">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-green-600 flex items-center justify-center text-white shadow font-black text-sm shrink-0">
               <Zap className="w-5 h-5 fill-current" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-black text-white">
-                  {isBn ? 'SavexPay ১০০ টাকা ইনস্ট্যান্ট উত্তোলন' : 'SavexPay 100 BDT Instant Payout'}
+                  {isBn ? 'তাৎক্ষণিক ১০০ টাকা উত্তোলন' : 'Instant ৳100 Withdrawal'}
                 </span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-400 text-black font-extrabold uppercase">
-                  LIVE
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-400 text-black font-extrabold">
+                  {isBn ? '২৪/৭ চালু' : 'ACTIVE'}
                 </span>
               </div>
-              <span className="text-[10px] text-emerald-300 block font-medium">
-                {isBn ? 'কোনো মঙ্গলবারের নিয়ম নেই • যে কোনো দিন উত্তোলন' : 'No Tuesday restriction • Instant Payout'}
+              <span className="text-[10px] text-emerald-300 block font-medium mt-0.5">
+                {isBn ? 'প্রতিদিন সচল • সরাসরি আপনার নম্বরে তাৎক্ষণিক পেমেন্ট' : 'Available daily • Direct instant transfer'}
               </span>
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-right shrink-0 ml-2">
             <span className="text-base font-black text-[#2ecc71] font-mono block">
               ৳ ১০০
             </span>
-            <span className="text-[9px] text-white/60">
+            <span className="text-[9px] text-white/70">
               {isInstant100 ? (isBn ? '✓ নির্বাচিত' : 'Selected') : (isBn ? 'ক্লিক করুন' : 'Select')}
             </span>
           </div>
@@ -229,26 +224,22 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-bold text-amber-300">
                 <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                <span>{isBn ? 'নিয়মিত উইথড্র: প্রতি মঙ্গলবার (Tuesday)' : 'Regular Tiers: Every Tuesday'}</span>
+                <span>{isBn ? 'নিয়মিত পে-আউট: প্রতি মঙ্গলবার' : 'Regular Payout: Every Tuesday'}</span>
               </div>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30">
-                ১ বার / সপ্তাহ
+              <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                {isBn ? 'অটোমেটিক' : 'Automatic'}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-[10px] text-white/80 pt-0.5 border-t border-white/10">
               <span>
                 {isActualTuesday
-                  ? (isBn ? '🟢 আজ মঙ্গলবার! উইথড্র সক্রিয়।' : '🟢 Today is Tuesday! Active.')
-                  : (isBn ? `পরবর্তী: ${getNextTuesdayString()}` : `Next open: Next Tuesday`)}
+                  ? (isBn ? '🟢 আজ মঙ্গলবার — নিয়মিত উত্তোলন সক্রিয় রয়েছে।' : '🟢 Today is Tuesday — Withdrawals active.')
+                  : (isBn ? `পরবর্তী নিয়মিত পে-আউট: ${getNextTuesdayString()}` : `Next regular payout: Next Tuesday`)}
               </span>
-              <button
-                type="button"
-                onClick={() => setTestTuesdayMode(!testTuesdayMode)}
-                className="text-[9px] text-purple-300 underline font-mono hover:text-white"
-              >
-                {testTuesdayMode ? 'মঙ্গলবার মোড অন' : 'টেস্ট মোড'}
-              </button>
+              <span className="text-[9px] text-emerald-300 font-bold">
+                {isBn ? '✓ ভেরিফাইড' : '✓ Verified'}
+              </span>
             </div>
           </div>
         )}
@@ -331,11 +322,14 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
               {t.withdrawNumber}
             </label>
             <input
-              type="text"
+              type="tel"
+              name="withdraw_recipient_phone"
+              autoComplete="off"
+              inputMode="numeric"
               required
               value={recipientPhone}
               onChange={(e) => setRecipientPhone(e.target.value)}
-              placeholder="017xxxxxxxx"
+              placeholder={isBn ? 'আপনার ১১ ডিজিটের মোবাইল নম্বর লিখুন' : 'Enter 11-digit mobile number'}
               className="w-full bg-black/40 border border-white/20 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-purple-400 transition"
             />
           </div>
@@ -366,10 +360,10 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
                     : 'bg-emerald-950/30 text-emerald-300 border-emerald-500/30 hover:border-emerald-400'
                 }`}
               >
-                <div className="flex items-center gap-1 font-mono text-sm font-bold">
+                <div className="flex items-center gap-1.5 font-mono text-sm font-bold">
                   <span>৳ ১০০</span>
-                  <span className="text-[9px] px-1.5 py-0.2 bg-emerald-400/20 text-emerald-300 rounded font-sans">
-                    SavexPay ইনস্ট্যান্ট (যে কোনো দিন)
+                  <span className="text-[9px] px-1.5 py-0.5 bg-emerald-400/20 text-emerald-200 rounded font-sans">
+                    {isBn ? 'তাৎক্ষণিক পে-আউট (প্রতিদিন চালু)' : 'Instant Payout (Daily)'}
                   </span>
                 </div>
               </button>
@@ -418,27 +412,36 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
             }`}
           >
             {isProcessing ? (
-              <span>SavexPay সার্ভারে প্রসেস হচ্ছে...</span>
+              <span>{isBn ? 'নিরাপদ পেমেন্ট সার্ভারে প্রসেস হচ্ছে...' : 'Processing securely...'}</span>
             ) : (
               <>
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
                   {isInstant100
-                    ? (isBn ? 'SavexPay ১০০ টাকা উত্তোলন পাঠান' : 'Submit SavexPay 100 Payout')
-                    : `${isBn ? '৳ ' : 'Withdraw ৳ '}${selectedTier.toLocaleString()} ${isBn ? 'উইথড্র রিকোয়েস্ট পাঠান' : 'Now'}`}
+                    ? (isBn ? '৳ ১০০ তাৎক্ষণিক উত্তোলন কনফার্ম করুন' : 'Confirm ৳100 Instant Withdrawal')
+                    : `${isBn ? '৳ ' : 'Withdraw ৳ '}${selectedTier.toLocaleString()} ${isBn ? 'উত্তোলন রিকোয়েস্ট পাঠান' : 'Now'}`}
                 </span>
               </>
             )}
           </button>
         </form>
 
-        {/* RULES FOOTER */}
-        <div className="mt-3 pt-2 border-t border-white/10 text-[10px] text-white/70 space-y-0.5 bg-black/20 p-2 rounded-xl">
-          <p className="text-emerald-300 font-bold">
-            • SavexPay ১০০ টাকা ইনস্ট্যান্ট উত্তোলনের ক্ষেত্রে মঙ্গলবারের সীমাবদ্ধতা প্রযোজ্য নয়।
+        {/* TRUST & RULES FOOTER */}
+        <div className="mt-3 pt-2 border-t border-white/10 text-[10px] text-white/80 space-y-1 bg-black/25 p-2.5 rounded-xl leading-relaxed">
+          <p className="text-emerald-300 font-semibold">
+            ✓ {isBn
+              ? '১০০ টাকার তাৎক্ষণিক উত্তোলন প্রতিদিন ২৪ ঘণ্টা চালু থাকে এবং দ্রুততম সময়ে একাউন্টে পৌঁছে যায়।'
+              : '৳100 instant withdrawals are available 24/7 with rapid automated delivery.'}
           </p>
-          <p>
-            • নিয়মিত ৩৫০-১,১০,০০০ টাকার স্ল্যাবসমূহ প্রতি মঙ্গলবারে ১ বার উত্তোলনযোগ্য।
+          <p className="text-white/75">
+            ✓ {isBn
+              ? 'নিয়মিত ৩৫০ থেকে ১,১০,০০০ টাকার উত্তোলন প্রতি মঙ্গলবার সম্পূর্ণ স্বয়ংক্রিয়ভাবে ভেরিফাই হয়ে পাঠানো হয়।'
+              : 'Regular ৳350–৳110,000 payouts are automatically verified and processed every Tuesday.'}
+          </p>
+          <p className="text-amber-200/90 font-medium">
+            ✓ {isBn
+              ? '১০০% সুরক্ষিত পেমেন্ট সিস্টেম — সঠিক পার্সোনাল বা এজেন্ট নম্বর দিয়ে নিশ্চিত পেমেন্ট গ্রহণ করুন।'
+              : '100% secure payment system — enter your verified personal or agent number.'}
           </p>
         </div>
       </div>

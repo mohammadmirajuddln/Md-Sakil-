@@ -91,7 +91,7 @@ export const WinyPayStatusModal: React.FC<WinyPayStatusModalProps> = ({
           </div>
           <div className="flex justify-between text-white/70">
             <span>Merchant ID:</span>
-            <span className="font-bold text-amber-300">{config?.merchantId || '2113922839195131905'}</span>
+            <span className="font-bold text-amber-300">{config?.merchantId || '2131054240518688769'}</span>
           </div>
           <div className="flex justify-between text-white/70">
             <span>API Key Status:</span>

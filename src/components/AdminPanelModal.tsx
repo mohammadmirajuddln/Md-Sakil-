@@ -86,8 +86,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   const [vipTabSelectedPhone, setVipTabSelectedPhone] = useState<string>('');
 
   // SavexPay Gateway credentials & live balance state
-  const [savexMerchantId, setSavexMerchantId] = useState('2113922839195131905');
-  const [savexSecretKey, setSavexSecretKey] = useState('3da090d4492732273294f651f01d4936');
+  const [savexMerchantId, setSavexMerchantId] = useState('2131054240518688769');
+  const [savexSecretKey, setSavexSecretKey] = useState('c335fc9d65dc84fbacf2d927f93d099d');
+  const [savexBkashPayType, setSavexBkashPayType] = useState('102');
+  const [savexNagadPayType, setSavexNagadPayType] = useState('101');
   const [savexBalance, setSavexBalance] = useState<any | null>(null);
   const [isCheckingSavexBalance, setIsCheckingSavexBalance] = useState(false);
   const [savexSavedMsg, setSavexSavedMsg] = useState(false);
@@ -110,6 +112,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       if (data.success && data.config) {
         if (data.config.merchantId) setSavexMerchantId(data.config.merchantId);
         if (data.config.hasSecretKey) setSavexSecretKey(data.config.secretKeyPreview || '••••••••');
+        if (data.config.bkashPayType) setSavexBkashPayType(String(data.config.bkashPayType));
+        if (data.config.nagadPayType) setSavexNagadPayType(String(data.config.nagadPayType));
       }
     } catch (e) {
       console.error('Fetch SavexPay config error:', e);
@@ -421,6 +425,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         body: JSON.stringify({
           merchantId: savexMerchantId.trim(),
           secretKey: savexSecretKey.trim().includes('••••') ? undefined : savexSecretKey.trim(),
+          bkashPayType: Number(savexBkashPayType) || 102,
+          nagadPayType: Number(savexNagadPayType) || 101,
           isLive: true
         })
       });
@@ -1381,6 +1387,36 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       onChange={(e) => setSavexSecretKey(e.target.value)}
                       placeholder="আপনার গোপন API Key পেস্ট করুন"
                       className="w-full bg-black/60 border border-white/20 rounded-xl px-3 py-2 text-white text-xs font-mono focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+
+                  {/* bKash PayType */}
+                  <div>
+                    <label className="block text-[11px] text-white/70 mb-1 font-semibold">
+                      bKash PayType Code:
+                    </label>
+                    <input
+                      type="number"
+                      value={savexBkashPayType}
+                      onChange={(e) => setSavexBkashPayType(e.target.value)}
+                      placeholder="102"
+                      className="w-full bg-black/60 border border-white/20 rounded-xl px-3 py-2 text-pink-300 text-xs font-mono focus:outline-none focus:border-pink-400"
+                      required
+                    />
+                  </div>
+
+                  {/* Nagad PayType */}
+                  <div>
+                    <label className="block text-[11px] text-white/70 mb-1 font-semibold">
+                      Nagad PayType Code:
+                    </label>
+                    <input
+                      type="number"
+                      value={savexNagadPayType}
+                      onChange={(e) => setSavexNagadPayType(e.target.value)}
+                      placeholder="101"
+                      className="w-full bg-black/60 border border-white/20 rounded-xl px-3 py-2 text-orange-300 text-xs font-mono focus:outline-none focus:border-orange-400"
+                      required
                     />
                   </div>
                 </div>
