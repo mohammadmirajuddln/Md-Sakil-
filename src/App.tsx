@@ -5,10 +5,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
+import { Download, X as CloseIcon } from 'lucide-react';
 import { Language, PageType, VIPPackage, UserProfile, Transaction, InvestmentRecord } from './types';
 import { VIP_PACKAGES, INITIAL_TRANSACTIONS } from './data/vipData';
 import { translations } from './translations';
 import { querySavexPayOrder } from './services/winypayService';
+import { usePWAInstall, useOnlineStatus } from './hooks/usePWAInstall';
 
 import { Header } from './components/Header';
 import { NoticeBar } from './components/NoticeBar';
@@ -108,12 +110,17 @@ export default function App() {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [appModalOpen, setAppModalOpen] = useState(false);
+  const [appModalPostLogin, setAppModalPostLogin] = useState(false);
+  const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
   const [winypayStatusOpen, setWinypayStatusOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const [customNotice, setCustomNotice] = useState<string | null>(null);
+
+  const { isInstallable, isInstalled, install } = usePWAInstall();
+  const isOnline = useOnlineStatus();
 
   // Toasts
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -526,6 +533,12 @@ export default function App() {
         : `Welcome back ${newUser.username}! Logged in successfully.`,
       'success'
     );
+    if (!isInstalled) {
+      setTimeout(() => {
+        setAppModalPostLogin(true);
+        setAppModalOpen(true);
+      }, 450);
+    }
   };
 
   const handleLogout = () => {
@@ -611,6 +624,50 @@ export default function App() {
             {/* NOTICE BAR */}
             <NoticeBar notice={customNotice || t.specialOfferNotice} />
 
+            {/* IN-APP PWA INSTALL PROMPT BAR (hidden when already installed) */}
+            {!isInstalled && !installBannerDismissed && (
+              <div className="mx-4 mb-3 px-3 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-[#231048] to-purple-950/80 border border-emerald-400/35 shadow-md flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <img
+                    src="/pwa-192x192.png"
+                    alt="ad Bank App"
+                    className="w-9 h-9 rounded-xl border border-white/15 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white truncate">
+                      {lang === 'bn' ? 'ad Bank অ্যাপ ডাউনলোড করুন' : 'Install ad Bank App'}
+                    </p>
+                    <p className="text-[10px] text-emerald-300/90 truncate">
+                      {lang === 'bn' ? 'হোমস্ক্রিন থেকে এক ক্লিকে ব্যবহার করুন' : 'Fast access directly from home screen'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={async () => {
+                      if (isInstallable) {
+                        const ok = await install();
+                        if (ok) return;
+                      }
+                      setAppModalPostLogin(false);
+                      setAppModalOpen(true);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white text-[11px] font-extrabold flex items-center gap-1 shadow active:scale-95 transition cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{lang === 'bn' ? 'ইনস্টল' : 'Install'}</span>
+                  </button>
+                  <button
+                    onClick={() => setInstallBannerDismissed(true)}
+                    className="p-1 rounded-lg text-white/40 hover:text-white transition cursor-pointer"
+                    aria-label="Dismiss install banner"
+                  >
+                    <CloseIcon className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* 8-ITEM MENU GRID */}
             <MenuGrid
               lang={lang}
@@ -621,7 +678,10 @@ export default function App() {
               onOpenWithdraw={() => setWithdrawOpen(true)}
               onOpenInvest={() => setCurrentPage('invest')}
               onOpenAccount={() => setCurrentPage('account')}
-              onOpenApp={() => setAppModalOpen(true)}
+              onOpenApp={() => {
+                setAppModalPostLogin(false);
+                setAppModalOpen(true);
+              }}
               onOpenTeam={() => setCurrentPage('team')}
               onScrollToVip={scrollToVip}
               onOpenHelp={() => setHelpOpen(true)}
@@ -779,12 +839,24 @@ export default function App() {
         onClose={() => setHelpOpen(false)}
       />
 
-      {/* 4. App Download Modal */}
+      {/* 4. App Download / PWA Install Modal */}
       <AppDownloadModal
         isOpen={appModalOpen}
+        isPostLogin={appModalPostLogin}
         lang={lang}
-        onClose={() => setAppModalOpen(false)}
+        onClose={() => {
+          setAppModalOpen(false);
+          setAppModalPostLogin(false);
+        }}
       />
+
+      {/* Offline Connectivity Indicator */}
+      {!isOnline && (
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-black shadow-lg">
+          <span className="h-2 w-2 rounded-full bg-black animate-pulse" />
+          <span>{lang === 'bn' ? 'অফলাইন মোড — ইন্টারনেট সংযোগ নেই' : 'Offline Mode — Cached view'}</span>
+        </div>
+      )}
 
       {/* 5. Transactions History Modal */}
       <TransactionsModal

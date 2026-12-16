@@ -105,8 +105,8 @@ export const translations = {
     customerSupportWhatsapp: 'হোয়াটসঅ্যাপ হেল্পলাইন',
     liveChat247: '২৪/৭ লাইভ কাস্টমার সাপোর্ট',
     faqTitle: 'সাধারণ জিজ্ঞাসাসমূহ (FAQ)',
-    downloadApp: 'Android অ্যাপ ডাউনলোড (APK)',
-    pwaTip: 'হোমস্ক্রিনে যোগ করতে ব্রাউজার মেন্যু থেকে "Add to Home Screen" চাপুন।'
+    downloadApp: 'অ্যাপ ডাউনলোড / ইনস্টল করুন',
+    pwaTip: 'হোমস্ক্রিনে যোগ করে অ্যাপ হিসেবে ব্যবহার করুন।'
   },
   en: {
     appName: 'ad Bank',
@@ -214,7 +214,7 @@ export const translations = {
     customerSupportWhatsapp: 'WhatsApp Helpline',
     liveChat247: '24/7 Live Support',
     faqTitle: 'Frequently Asked Questions (FAQ)',
-    downloadApp: 'Download Android APK',
-    pwaTip: 'Tap "Add to Home Screen" from your browser menu to install.'
+    downloadApp: 'Download / Install App',
+    pwaTip: 'Add to your home screen to launch ad Bank like a native app.'
   }
 };
